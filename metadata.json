@@ -1,0 +1,8 @@
+{
+  "name": "Remix Mesencer",
+  "description": "Real-time messaging app with Google Sign-In, direct chats, group conversations, and instant message syncing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

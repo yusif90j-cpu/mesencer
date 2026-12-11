@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing PII such as email, accessible only by the owning user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "User display name (1..60 chars)." },
+        "handle": { "type": "string", "description": "Unique-style search handle (2..40 chars)." },
+        "email": { "type": "string", "description": "User email address (private PII)." },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL." },
+        "bio": { "type": "string", "description": "Optional status bio (0..140 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "displayName", "handle", "createdAt", "updatedAt"]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Public discoverable profile without PII (no email/phone) for finding people to chat with.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Public display name (1..60 chars)." },
+        "handle": { "type": "string", "description": "Searchable handle (2..40 chars)." },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL." },
+        "bio": { "type": "string", "description": "Optional status bio (0..140 chars)." },
+        "discoverable": { "type": "boolean", "description": "Whether the user appears in the directory." },
+        "moderationStatus": { "type": "string", "enum": ["ACTIVE", "WARNED", "MUTED", "BANNED"], "description": "Moderation status set by developer." },
+        "moderationNote": { "type": "string", "description": "Optional moderation reason or warning message." },
+        "moderatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest moderation update." },
+        "moderatedBy": { "type": "string", "description": "UID of developer who applied moderation action." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "displayName", "handle", "discoverable", "createdAt", "updatedAt"]
+    },
+    "DeveloperClaim": {
+      "title": "DeveloperClaim",
+      "description": "Developer session verification marker authenticated by access code.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the developer." },
+        "accessCode": { "type": "string", "description": "Verified developer access code checked by rules." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of activation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": ["userId", "accessCode", "createdAt", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User complaint against another user containing up to 3 recent messages for developer moderation.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "description": "UID of the user filing the report." },
+        "reporterName": { "type": "string", "description": "Display name of the reporter." },
+        "reportedUserId": { "type": "string", "description": "UID of the reported user." },
+        "reportedUserName": { "type": "string", "description": "Display name of the reported user." },
+        "reportedUserHandle": { "type": "string", "description": "Handle of the reported user." },
+        "chatId": { "type": "string", "description": "Optional chat ID where messages originated." },
+        "reason": { "type": "string", "description": "Report reason/comment (1..300 chars)." },
+        "recentMessages": { "type": "array", "description": "Up to 3 latest messages from the reported user." },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED", "DISMISSED"], "description": "Moderation review status." },
+        "actionTaken": { "type": "string", "enum": ["NONE", "WARNED", "MUTED", "BANNED", "DISMISSED"], "description": "Moderation measure applied." },
+        "developerNote": { "type": "string", "description": "Optional developer moderation note." },
+        "reviewedBy": { "type": "string", "description": "Optional UID of reviewing developer." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": ["reporterUid", "reporterName", "reportedUserId", "reportedUserName", "reportedUserHandle", "reason", "recentMessages", "status", "actionTaken", "createdAt", "updatedAt"]
+    },
+    "ChatState": {
+      "title": "ChatState",
+      "description": "Per-user conversation preferences and read marker stored privately under the user's document.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "description": "Target chat document ID." },
+        "pinned": { "type": "boolean", "description": "Whether the chat is pinned to top." },
+        "muted": { "type": "boolean", "description": "Whether the chat notifications/badges are muted." },
+        "lastReadAt": { "type": "string", "format": "date-time", "description": "Server timestamp when user last read the chat." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["chatId", "pinned", "muted", "updatedAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Direct, group, or personal saved-messages conversation thread.",
+      "type": "object",
+      "properties": {
+        "chatType": { "type": "string", "enum": ["DIRECT", "GROUP", "SELF", "AI_BOT"], "description": "Type of chat thread." },
+        "title": { "type": "string", "description": "Group or personal chat title (0..80 chars)." },
+        "createdBy": { "type": "string", "description": "UID of the user who created the chat." },
+        "memberUids": { "type": "array", "description": "Bounded list (1..25) of participant UIDs." },
+        "participantNames": { "type": "object", "description": "Map of UID to display name for rendering chat previews." },
+        "participantPhotos": { "type": "object", "description": "Map of UID to avatar URL." },
+        "lastMessageText": { "type": "string", "description": "Latest message preview text (0..500 chars)." },
+        "lastMessageSenderId": { "type": "string", "description": "UID of latest message sender." },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest message." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["chatType", "title", "createdBy", "memberUids", "participantNames", "lastMessageText", "lastMessageSenderId", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual chat message with denormalized memberUids for fast rule evaluation.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "description": "Parent chat document ID." },
+        "senderId": { "type": "string", "description": "UID of the message author." },
+        "senderName": { "type": "string", "description": "Display name of the message author." },
+        "senderPhotoUrl": { "type": "string", "description": "Optional avatar URL of the sender." },
+        "text": { "type": "string", "description": "Message body text (1..2000 chars)." },
+        "messageType": { "type": "string", "enum": ["TEXT"], "description": "Type of message." },
+        "replyToMessageId": { "type": "string", "description": "Optional parent message ID being replied to." },
+        "replyToPreview": { "type": "string", "description": "Optional preview snippet of replied message." },
+        "replyToSenderName": { "type": "string", "description": "Optional sender name of replied message." },
+        "reactions": { "type": "object", "description": "Map of responder UID to emoji reaction." },
+        "edited": { "type": "boolean", "description": "Whether the message was edited." },
+        "deleted": { "type": "boolean", "description": "Whether the message was soft-deleted." },
+        "memberUids": { "type": "array", "description": "Denormalized bounded list (1..25) of chat participants." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["chatId", "senderId", "senderName", "text", "messageType", "reactions", "edited", "deleted", "memberUids", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated per owner."
+    },
+    "/users/{userId}/chatState/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatState" },
+      "description": "Per-user read markers, pin, and mute preferences."
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "#/entities/DirectoryEntry" },
+      "description": "Public discoverable directory entries and moderation status without PII."
+    },
+    "/developers/{userId}": {
+      "schema": { "$ref": "#/entities/DeveloperClaim" },
+      "description": "Active developer authorization claims."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "User reports with up to 3 recent message excerpts for developer moderation."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "Direct, group, and saved-messages conversations."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages belonging to a chat thread."
+    }
+  }
+}

@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Mesencer</string>
+    <string name="auth_hero_title">Conversations that move at your pace</string>
+    <string name="auth_hero_subtitle">Real-time direct messages, group rooms, and personal notes synced securely across your devices.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="nav_chats">Chats</string>
+    <string name="nav_people">People</string>
+    <string name="nav_profile">Profile</string>
+    <string name="chats_search_placeholder">Search conversations</string>
+    <string name="chats_empty_title">Your inbox is clear</string>
+    <string name="chats_empty_subtitle">Start a direct chat, create a group room, or open Saved Messages for quick notes.</string>
+    <string name="action_new_chat">New chat</string>
+    <string name="action_saved_messages">Saved Messages</string>
+    <string name="action_create_group">New group</string>
+    <string name="action_send">Send</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="message_placeholder">Message…</string>
+    <string name="people_search_placeholder">Search by name or @handle</string>
+    <string name="people_empty_title">No one else here yet</string>
+    <string name="people_empty_subtitle">Invite a friend to sign in with Google, or open Saved Messages to test instant messaging right now.</string>
+    <string name="profile_save">Save profile</string>
+</resources>
